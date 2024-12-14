@@ -32,20 +32,20 @@ protected:
 private:
     Dumper() {};
     static bool FindObjObjects(byte* start, byte* end) {
-        static std::vector<byte> sigv[] = { { 0x48, 0x8D, 0x05, 0x00, 0x00, 0x00, 0x00, 0x4C, 0x8B, 0xC1, 0x48, 0x89, 0x01} };
+        static std::vector<byte> sigv[] = { { 0x48, 0x8D, 0x14, 0x49, 0x48, 0x8B, 0x0D, 0x00, 0x00, 0x00, 0x00, 0x48, 0x83, 0x3C, 0xD1, 0x00} };
         for (auto& sig : sigv)
         {
-            auto address = FindPointer(start, end, sig.data(), sig.size(), 16);
+            auto address = FindPointer(start, end, sig.data(), sig.size(), -4, 0x7);
             if (!address) continue;
             ObjObjects = *reinterpret_cast<decltype(ObjObjects)*>(address);
         }
         return ObjObjects.NumElements != 0;
     }
     static bool FindGlobalNames(byte* start, byte* end) {
-        static std::vector<byte> sigv[] = { { 0x48, 0x8B, 0x3D, 0x00, 0x00, 0x00, 0x00, 0x48, 0x85, 0x00, 0x75, 0x4A} };
+        static std::vector<byte> sigv[] = { { 0x48, 0x89, 0x5C, 0x48, 0x83, 0xEC, 0x28, 0x48, 0x8B, 0x05, 0x00, 0x00, 0x00, 0x00, 0x48, 0x85, 0xC0, 0x75, 0x77, 0x48, 0x8B, 0x0D} };
         for (auto& sig : sigv)
         {
-            auto address = FindPointer(start, end, sig.data(), sig.size());
+            auto address = FindPointer(start, end, sig.data(), sig.size(), 4, 0xA);
             if (!address) continue;
             Read(*reinterpret_cast<decltype(GlobalNames)**>(address), &GlobalNames, sizeof(GlobalNames));
             return true;

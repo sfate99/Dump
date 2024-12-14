@@ -39,14 +39,13 @@ byte* FindSignature(byte* start, byte* end, byte* sig, size_t size)
     for (byte* it = start; it < end - size; it++) { if (Compare(it, sig, size)) { return it; }; }
     return 0;
 }
-void* FindPointer(byte* start, byte* end, byte* sig, size_t size, int32_t addition)
+void* FindPointer(byte* start, byte* end, byte* sig, size_t size, int32_t addition, int32_t abcdefg)
 {
     byte* address = FindSignature(start, end, sig, size);
     if (!address) return nullptr;
-    int32_t k = 0;
-    for (; sig[k]; k++);
-    int32_t offset = *reinterpret_cast<int32_t*>(address + k);
-    return address + k + 4 + offset + addition;
+    address = address + abcdefg;
+    int32_t offset = *reinterpret_cast<int32_t*>(address);
+    return address + offset + addition;
 }
 
 std::vector<std::pair<byte*, byte*>> GetExSections(byte* data)

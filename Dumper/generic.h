@@ -22,9 +22,9 @@ struct TNameEntryArray
 
 struct TUObjectArray
 {
-	byte* Objects;
 	uint32_t MaxElements;
 	uint32_t NumElements;
+	byte* Objects;
 
 	byte* GetObjectPtr(uint64_t id) const;
 	void Dump(std::function<void(byte*)> callback) const;

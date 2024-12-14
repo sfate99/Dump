@@ -6,13 +6,13 @@ Offsets defs;
 
 struct SeaOfThieves {
 	struct {
-		uint16_t HeaderSize = 0x10;
+		uint16_t HeaderSize = 0xC;
 	} FNameEntry;
 	struct {
-		uint16_t Index = 0xC;
-		uint16_t Class = 0x10;
-		uint16_t Name = 0x18;
-		uint16_t Outer = 0x20;
+		uint16_t Index = 0x14;
+		uint16_t Class = 0x8;
+		uint16_t Name = 0x24;
+		uint16_t Outer = 0x18;
 	} UObject;
 	struct {
 		uint16_t Next = 0x28;
@@ -31,8 +31,8 @@ struct SeaOfThieves {
 		uint16_t Func = 0xB0;
 	} UFunction;
 	struct {
-		uint16_t ArrayDim = 0x38;
-		uint16_t ElementSize = 0x3E;
+		uint16_t ArrayDim = 0x40;
+		uint16_t ElementSize = 0x46;
 		uint16_t PropertyFlags = 0x30;
 		uint16_t Offset = 0x48;
 		uint16_t Size = 0x70;

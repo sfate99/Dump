@@ -21,7 +21,7 @@ std::string UE_FName::GetName() const
 	uint32_t index = Read<uint32_t>(object);
 	auto entry = UE_FNameEntry(GlobalNames.GetEntry(index));
 	auto name = entry.String();
-	uint32_t number = Read<uint32_t>(object + 4);
+	uint32_t number = Read<uint32_t>(object - 0x4);
 	if (number > 0)
 	{
 		name += '_' + std::to_string(number);
@@ -236,12 +236,6 @@ int32_t UE_UProperty::GetArrayDim() const
 {
 	return Read<int32_t>(object + defs.UProperty.ArrayDim);
 }
-
-/*int32_t UE_UProperty::GetSize() const
-{
-	void* ii = (object + defs.UProperty.ElementSize);
-	return Read<int32_t>(object + defs.UProperty.ElementSize);
-}*/
 
 int32_t  UE_UProperty::GetSize() const
 {
