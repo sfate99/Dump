@@ -42,10 +42,10 @@ private:
         return ObjObjects.NumElements != 0;
     }
     static bool FindGlobalNames(byte* start, byte* end) {
-        static std::vector<byte> sigv[] = { { 0x48, 0x89, 0x5C, 0x48, 0x83, 0xEC, 0x28, 0x48, 0x8B, 0x05, 0x00, 0x00, 0x00, 0x00, 0x48, 0x85, 0xC0, 0x75, 0x77, 0x48, 0x8B, 0x0D} };
+        static std::vector<byte> sigv[] = { { 0x48, 0x89, 0x1D, 0x00, 0x00, 0x00, 0x00, 0x48, 0x8B, 0x5C, 0x24, 0x20, 0x48, 0x83, 0xC4, 0x28, 0xC3} };
         for (auto& sig : sigv)
         {
-            auto address = FindPointer(start, end, sig.data(), sig.size(), 4, 0xA);
+            auto address = FindPointer(start, end, sig.data(), sig.size(), 4, 3);
             if (!address) continue;
             Read(*reinterpret_cast<decltype(GlobalNames)**>(address), &GlobalNames, sizeof(GlobalNames));
             return true;
