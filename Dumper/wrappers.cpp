@@ -239,7 +239,7 @@ int32_t UE_UProperty::GetArrayDim() const
 
 int32_t  UE_UProperty::GetSize() const
 {
-	return Read<short>(object + defs.UProperty.ElementSize);//¸ü¸Ä
+	return Read<short>(object + defs.UProperty.ElementSize);//æ›´æ”¹
 }
  
 std::pair<PropertyType, std::string> UE_UProperty::GetType() const
@@ -833,7 +833,10 @@ void UE_UPackage::GenerateEnum(UE_UEnum object, std::vector<Enum>& arr)
 	auto names = object.GetNames();
 	for (auto i = 0ull; i < names.Count; i++)
 	{
-		auto name = UE_FName(names.Data + i * defs.UEnum.NamesElementSize);
+		// SoT 2026-12: UEnum::Names elements are TPair<FName,int64> (0x10 bytes).
+		// FName layout is { Number@+0, ComparisonIndex@+4 } here, so the name
+		// index lives at element+4, not element+0. Reading +0 yields 0 -> "None".
+		auto name = UE_FName(names.Data + i * defs.UEnum.NamesElementSize + 0x4);
 		auto str = name.GetName();
 		auto pos = str.find_last_of(':');
 		if (pos != std::string::npos)

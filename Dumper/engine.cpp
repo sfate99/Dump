@@ -24,7 +24,7 @@ struct SeaOfThieves {
 	} UStruct;
 	struct {
 		uint16_t Names = 0x40;
-		uint16_t NamesElementSize = 0xC;
+		uint16_t NamesElementSize = 0x10;  // SoT 2026-12: FName in enum lists is 16 bytes
 	} UEnum;
 	struct {
 		uint16_t FunctionFlags = 0x88;

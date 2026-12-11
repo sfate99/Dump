@@ -32,17 +32,26 @@ protected:
 private:
     Dumper() {};
     static bool FindObjObjects(byte* start, byte* end) {
-        static std::vector<byte> sigv[] = { { 0x48, 0x8D, 0x14, 0x49, 0x48, 0x8B, 0x0D, 0x00, 0x00, 0x00, 0x00, 0x48, 0x83, 0x3C, 0xD1, 0x00} };
+        // SoT 2026-12 update: the old sig (48 8D 14 49 48 8B 0D .. 48 83 3C D1)
+        // is gone. New UE4-pre25-B pattern: mov rax,[rip+rel32]; mov edx,[rax+rcx*8+8].
+        // rel32 sits at match+3; GObjects = match+3 + rel32 - 4 (PtrExtra=3, PtrOffset=-4).
+        // 0x00 bytes inside a sig are treated as wildcards by Compare().
+        static std::vector<byte> sigv[] = {
+            { 0x48, 0x8B, 0x05, 0x00, 0x00, 0x00, 0x00, 0x8B, 0x54, 0xC8, 0x08}, // SoT current
+            { 0x4C, 0x8B, 0x15, 0x00, 0x00, 0x00, 0x00, 0x8B, 0x5D, 0x10},       // generic fallback
+        };
         for (auto& sig : sigv)
         {
-            auto address = FindPointer(start, end, sig.data(), sig.size(), -4, 0x7);
+            auto address = FindPointer(start, end, sig.data(), sig.size(), -4, 0x3);
             if (!address) continue;
             ObjObjects = *reinterpret_cast<decltype(ObjObjects)*>(address);
+            if (ObjObjects.NumElements) break;
         }
         return ObjObjects.NumElements != 0;
     }
     static bool FindGlobalNames(byte* start, byte* end) {
-        static std::vector<byte> sigv[] = { { 0x48, 0x89, 0x1D, 0x00, 0x00, 0x00, 0x00, 0x48, 0x8B, 0x5C, 0x24, 0x20, 0x48, 0x83, 0xC4, 0x28, 0xC3} };
+        // Dropped trailing 0xC3 (ret): current build no longer has it right after add rsp,28h.
+        static std::vector<byte> sigv[] = { { 0x48, 0x89, 0x1D, 0x00, 0x00, 0x00, 0x00, 0x48, 0x8B, 0x5C, 0x24, 0x20, 0x48, 0x83, 0xC4, 0x28} };
         for (auto& sig : sigv)
         {
             auto address = FindPointer(start, end, sig.data(), sig.size(), 4, 3);
